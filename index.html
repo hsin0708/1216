@@ -153,14 +153,14 @@
   #view-recog {
     width: 100%; height: 100%;
     display: flex; flex-direction: column;
-    padding: 12px 20px; gap: 12px;
+    padding: 12px 20px; gap: 10px;
   }
   .recog-toolbar {
     display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
     background: #FFFFFF; border: 1px solid var(--border); border-radius: 14px;
     padding: 8px 16px; gap: 10px; flex-shrink: 0;
   }
-  .sub-tabs { display: flex; gap: 8px; }
+  .sub-tabs { display: flex; gap: 8px; flex-wrap: wrap; }
   .sub-tab {
     padding: 6px 14px; border-radius: 8px; border: 1.5px solid var(--border);
     background: #F8FAFC; font-size: 14px; font-weight: 700; cursor: pointer; color: var(--text);
@@ -176,34 +176,59 @@
   }
   .btn-mini:active { transform: scale(0.95); }
 
-  /* 2A 圖字配對樂 */
+  /* 2A 圖字連連看（含動態畫線層） */
   #sub-match {
     flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center;
-    width: 100%; max-width: 880px; margin: 0 auto;
+    width: 100%; max-width: 900px; margin: 0 auto; position: relative;
   }
-  .match-board {
-    display: grid; grid-template-columns: 1fr 1fr;
-    gap: 18px 64px; width: 100%;
+  .match-stage {
+    position: relative; width: 100%;
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 8px 16px;
   }
-  .match-col { display: flex; flex-direction: column; gap: 14px; }
+  #match-lines-svg {
+    position: absolute; inset: 0; width: 100%; height: 100%;
+    pointer-events: none; z-index: 5;
+  }
+  .match-col { display: flex; flex-direction: column; gap: 14px; width: 36%; z-index: 10; }
   .match-item {
     background: #FFFFFF; border: 3px solid #CBD5E1; border-radius: 18px;
-    height: 104px; display: flex; align-items: center; justify-content: center; gap: 10px;
+    height: 102px; display: flex; align-items: center; justify-content: center; gap: 10px;
     cursor: pointer; box-shadow: 0 4px 10px rgba(0,0,0,0.04); transition: all 0.15s;
+    position: relative;
   }
-  .match-item.selected { border-color: var(--primary); background: #EFF6FF; transform: scale(1.02); }
-  .match-item.matched { border-color: var(--success); background: #F0FDF4; opacity: 0.45; pointer-events: none; }
+  .match-item.selected { border-color: var(--primary); background: #EFF6FF; transform: scale(1.03); }
+  .match-item.matched { border-color: var(--success); background: #F0FDF4; }
   .match-item.shake { animation: shake 0.35s; border-color: var(--danger); background: #FEF2F2; }
   @keyframes shake {
     0%, 100% { transform: translateX(0); }
     25% { transform: translateX(-8px); }
     75% { transform: translateX(8px); }
   }
-  .match-hanzi { font-family: var(--font-kai); font-size: 58px; font-weight: bold; color: #0F172A; }
-  .match-zhuyin { font-size: 20px; font-weight: 700; color: #475569; writing-mode: vertical-rl; }
+  .match-hanzi { font-family: var(--font-kai); font-size: 56px; font-weight: bold; color: #0F172A; }
+  .match-zhuyin { font-size: 19px; font-weight: 700; color: #475569; writing-mode: vertical-rl; }
   .match-visual svg { width: 80px; height: 80px; }
 
-  /* 2B 網頁版九字大尋寶（含下方計數面板） */
+  /* 2B 九字圖字題庫卡（全覽9字學習與檢核） */
+  #sub-bank {
+    flex: 1; width: 100%; overflow-y: auto;
+    display: grid; grid-template-columns: repeat(3, 1fr);
+    gap: 14px; padding: 6px 4px;
+  }
+  .bank-card {
+    background: #FFFFFF; border: 2px solid #CBD5E1; border-radius: 18px;
+    padding: 12px; display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 6px; box-shadow: 0 3px 8px rgba(0,0,0,0.04); cursor: pointer;
+    transition: transform 0.12s;
+  }
+  .bank-card:active { transform: scale(0.97); }
+  .bank-top { display: flex; align-items: center; gap: 14px; }
+  .bank-top svg { width: 78px; height: 78px; }
+  .bank-char { font-family: var(--font-kai); font-size: 58px; font-weight: bold; color: #0F172A; }
+  .bank-zhuyin { font-size: 20px; font-weight: 700; color: #475569; writing-mode: vertical-rl; }
+  .bank-cue { font-size: 14px; font-weight: 700; color: #2563EB; background: #EFF6FF; padding: 3px 10px; border-radius: 8px; }
+
+  /* 2C 網頁版九字大尋寶（含下方計數面板） */
   #sub-hunt {
     flex: 1; display: flex; flex-direction: column; gap: 10px; width: 100%; min-height: 0;
   }
@@ -230,8 +255,8 @@
     content: "★";
     position: absolute; top: 50%; left: 50%;
     transform: translate(-50%, -50%);
-    font-size: 0.95em; color: rgba(239, 68, 68, 0.72);
-    border: 3px solid rgba(239, 68, 68, 0.75);
+    font-size: 0.95em; color: rgba(239, 68, 68, 0.78);
+    border: 3px solid rgba(239, 68, 68, 0.8);
     border-radius: 50%; width: 1.25em; height: 1.25em;
     display: flex; align-items: center; justify-content: center;
     pointer-events: none;
@@ -322,19 +347,26 @@
     </div>
   </section>
 
-  <!-- 右邊頁面：第一版認字互動（圖字配對樂 + 網頁版國字大尋寶） -->
+  <!-- 右邊頁面：第一版認字互動（連連看 + 九字圖字題庫 + 網頁版大尋寶） -->
   <section id="view-recog" class="hidden">
     <div class="recog-toolbar">
       <div class="sub-tabs">
-        <button class="sub-tab active" id="btn-sub-match">2A 圖字配對樂</button>
-        <button class="sub-tab" id="btn-sub-hunt">2B 網頁版國字大尋寶</button>
+        <button class="sub-tab active" id="btn-sub-match">2A 圖字連連看</button>
+        <button class="sub-tab" id="btn-sub-bank">2B 九字圖字題庫</button>
+        <button class="sub-tab" id="btn-sub-hunt">2C 網頁版國字大尋寶</button>
       </div>
 
-      <!-- 配對專用選項 -->
+      <!-- 連連看專用選項 -->
       <div class="tool-options" id="opts-match">
         <label><input type="checkbox" id="chk-mnemonic" checked> 象形/身體筆畫提示</label>
         <label><input type="checkbox" id="chk-match-zhuyin"> 顯示注音</label>
         <button class="btn-mini" id="btn-new-match">換一組題目</button>
+      </div>
+
+      <!-- 題庫專用選項 -->
+      <div class="tool-options hidden" id="opts-bank">
+        <label><input type="checkbox" id="chk-bank-zhuyin" checked> 顯示注音</label>
+        <label><input type="checkbox" id="chk-bank-cue" checked> 顯示記憶口訣</label>
       </div>
 
       <!-- 尋寶專用選項 -->
@@ -349,15 +381,19 @@
       </div>
     </div>
 
-    <!-- 2A 圖字配對面板 -->
+    <!-- 2A 圖字連連看面板（含SVG連線畫布） -->
     <div id="sub-match">
-      <div class="match-board">
+      <div class="match-stage" id="match-stage">
+        <svg id="match-lines-svg"></svg>
         <div class="match-col" id="match-left"></div>
         <div class="match-col" id="match-right"></div>
       </div>
     </div>
 
-    <!-- 2B 網頁版大尋寶面板 -->
+    <!-- 2B 九字圖字題庫面板 -->
+    <div id="sub-bank" class="hidden"></div>
+
+    <!-- 2C 網頁版大尋寶面板 -->
     <div id="sub-hunt" class="hidden">
       <div class="hunt-top-bar" id="hunt-prompt-bar">
         <span style="font-weight:700; font-size:16px;">請找出所有的：</span>
@@ -443,17 +479,17 @@ const DB_Z5 = [
   {w:"山上有很多",z:["ㄕㄢ","ㄕㄤˋ","ㄧㄡˇ","ㄏㄣˇ","ㄉㄨㄛ"]},{w:"田裡有大魚",z:["ㄊㄧㄢˊ","ㄌㄧˇ","ㄧㄡˇ","ㄉㄚˋ","ㄩˊ"]},{w:"張開大嘴巴",z:["ㄓㄤ","ㄎㄞ","ㄉㄚˋ","ㄗㄨㄟˇ","ㄅㄚ"]},{w:"手舉高高的",z:["ㄕㄡˇ","ㄐㄩˇ","ㄍㄠ","ㄍㄠ","ㄉㄜ˙"]},{w:"全部都唸對",z:["ㄑㄩㄢˊ","ㄅㄨˋ","ㄉㄡ","ㄋㄧㄢˋ","ㄉㄨㄟˋ"]}
 ];
 
-// ==================== 核心九字視覺向量圖庫 ====================
+// ==================== 核心九字視覺向量圖與題庫 ====================
 const NINE_CHARS = [
-  { char: "水", zhuyin: "ㄕㄨㄟˇ", svg: `<svg viewBox="0 0 100 100"><path d="M20,30 Q35,15 50,30 T80,30 M15,52 Q35,37 50,52 T85,52 M22,74 Q35,59 50,74 T78,74" fill="none" stroke="#0284C7" stroke-width="7" stroke-linecap="round"/><text x="50" y="72" font-size="68" font-family="BiauKai,serif" text-anchor="middle" fill="rgba(15,23,42,0.25)" class="mnem">水</text></svg>` },
-  { char: "口", zhuyin: "ㄎㄡˇ", svg: `<svg viewBox="0 0 100 100"><path d="M22,32 Q50,18 78,32 Q85,55 75,72 Q50,84 25,72 Q15,55 22,32 Z" fill="#FCA5A5" stroke="#DC2626" stroke-width="5"/><path d="M30,45 Q50,52 70,45" fill="none" stroke="#FFF" stroke-width="5" stroke-linecap="round"/><text x="50" y="74" font-size="68" font-family="BiauKai,serif" text-anchor="middle" fill="rgba(15,23,42,0.28)" class="mnem">口</text></svg>` },
-  { char: "田", zhuyin: "ㄊㄧㄢˊ", svg: `<svg viewBox="0 0 100 100"><rect x="18" y="20" width="64" height="60" rx="6" fill="#BBF7D0" stroke="#15803D" stroke-width="6"/><line x1="50" y1="20" x2="50" y2="80" stroke="#15803D" stroke-width="6"/><line x1="18" y1="50" x2="82" y2="50" stroke="#15803D" stroke-width="6"/><text x="50" y="74" font-size="68" font-family="BiauKai,serif" text-anchor="middle" fill="rgba(15,23,42,0.22)" class="mnem">田</text></svg>` },
-  { char: "魚", zhuyin: "ㄩˊ", svg: `<svg viewBox="0 0 100 100"><path d="M18,50 Q42,20 72,42 L88,28 L84,50 L88,72 L72,58 Q42,80 18,50 Z" fill="#FDE047" stroke="#CA8A04" stroke-width="5"/><circle cx="32" cy="46" r="4" fill="#0F172A"/><text x="50" y="74" font-size="68" font-family="BiauKai,serif" text-anchor="middle" fill="rgba(15,23,42,0.28)" class="mnem">魚</text></svg>` },
-  { char: "大", zhuyin: "ㄉㄚˋ", svg: `<svg viewBox="0 0 100 100"><circle cx="50" cy="22" r="10" fill="#64748B"/><path d="M16,42 L84,42 M50,32 L50,56 L26,84 M50,56 L74,84" stroke="#334155" stroke-width="7" stroke-linecap="round" fill="none"/><text x="50" y="78" font-size="74" font-family="BiauKai,serif" text-anchor="middle" fill="rgba(239,68,68,0.38)" class="mnem">大</text></svg>` },
-  { char: "中", zhuyin: "ㄓㄨㄥ", svg: `<svg viewBox="0 0 100 100"><circle cx="50" cy="18" r="9" fill="#64748B"/><rect x="30" y="34" width="40" height="26" rx="4" fill="none" stroke="#334155" stroke-width="6"/><line x1="50" y1="26" x2="50" y2="86" stroke="#334155" stroke-width="7" stroke-linecap="round"/><text x="50" y="78" font-size="74" font-family="BiauKai,serif" text-anchor="middle" fill="rgba(239,68,68,0.38)" class="mnem">中</text></svg>` },
-  { char: "小", zhuyin: "ㄒㄧㄠˇ", svg: `<svg viewBox="0 0 100 100"><circle cx="50" cy="22" r="9" fill="#64748B"/><line x1="50" y1="32" x2="50" y2="82" stroke="#334155" stroke-width="7" stroke-linecap="round"/><path d="M34,46 L24,66 M66,46 L76,66" stroke="#334155" stroke-width="6" stroke-linecap="round"/><text x="50" y="78" font-size="74" font-family="BiauKai,serif" text-anchor="middle" fill="rgba(239,68,68,0.38)" class="mnem">小</text></svg>` },
-  { char: "上", zhuyin: "ㄕㄤˋ", svg: `<svg viewBox="0 0 100 100"><line x1="16" y1="78" x2="84" y2="78" stroke="#334155" stroke-width="7" stroke-linecap="round"/><line x1="50" y1="24" x2="50" y2="78" stroke="#334155" stroke-width="7" stroke-linecap="round"/><line x1="50" y1="48" x2="76" y2="48" stroke="#334155" stroke-width="7" stroke-linecap="round"/><circle cx="68" cy="28" r="8" fill="#EF4444"/><text x="50" y="78" font-size="74" font-family="BiauKai,serif" text-anchor="middle" fill="rgba(239,68,68,0.35)" class="mnem">上</text></svg>` },
-  { char: "下", zhuyin: "ㄒㄧㄚˋ", svg: `<svg viewBox="0 0 100 100"><line x1="16" y1="24" x2="84" y2="24" stroke="#334155" stroke-width="7" stroke-linecap="round"/><line x1="50" y1="24" x2="50" y2="78" stroke="#334155" stroke-width="7" stroke-linecap="round"/><line x1="50" y1="46" x2="74" y2="56" stroke="#334155" stroke-width="7" stroke-linecap="round"/><circle cx="68" cy="72" r="8" fill="#EF4444"/><text x="50" y="80" font-size="74" font-family="BiauKai,serif" text-anchor="middle" fill="rgba(239,68,68,0.35)" class="mnem">下</text></svg>` }
+  { char: "水", zhuyin: "ㄕㄨㄟˇ", cue: "像彎彎流動的水流", svg: `<svg viewBox="0 0 100 100"><path d="M20,30 Q35,15 50,30 T80,30 M15,52 Q35,37 50,52 T85,52 M22,74 Q35,59 50,74 T78,74" fill="none" stroke="#0284C7" stroke-width="7" stroke-linecap="round"/><text x="50" y="72" font-size="68" font-family="BiauKai,serif" text-anchor="middle" fill="rgba(15,23,42,0.28)" class="mnem">水</text></svg>` },
+  { char: "口", zhuyin: "ㄎㄡˇ", cue: "像張開大大的嘴巴", svg: `<svg viewBox="0 0 100 100"><path d="M22,32 Q50,18 78,32 Q85,55 75,72 Q50,84 25,72 Q15,55 22,32 Z" fill="#FCA5A5" stroke="#DC2626" stroke-width="5"/><path d="M30,45 Q50,52 70,45" fill="none" stroke="#FFF" stroke-width="5" stroke-linecap="round"/><text x="50" y="74" font-size="68" font-family="BiauKai,serif" text-anchor="middle" fill="rgba(15,23,42,0.28)" class="mnem">口</text></svg>` },
+  { char: "田", zhuyin: "ㄊㄧㄢˊ", cue: "像一塊塊整齊的農田", svg: `<svg viewBox="0 0 100 100"><rect x="18" y="20" width="64" height="60" rx="6" fill="#BBF7D0" stroke="#15803D" stroke-width="6"/><line x1="50" y1="20" x2="50" y2="80" stroke="#15803D" stroke-width="6"/><line x1="18" y1="50" x2="82" y2="50" stroke="#15803D" stroke-width="6"/><text x="50" y="74" font-size="68" font-family="BiauKai,serif" text-anchor="middle" fill="rgba(15,23,42,0.25)" class="mnem">田</text></svg>` },
+  { char: "魚", zhuyin: "ㄩˊ", cue: "像有頭、魚鱗和尾巴的魚", svg: `<svg viewBox="0 0 100 100"><path d="M18,50 Q42,20 72,42 L88,28 L84,50 L88,72 L72,58 Q42,80 18,50 Z" fill="#FDE047" stroke="#CA8A04" stroke-width="5"/><circle cx="32" cy="46" r="4" fill="#0F172A"/><text x="50" y="74" font-size="68" font-family="BiauKai,serif" text-anchor="middle" fill="rgba(15,23,42,0.28)" class="mnem">魚</text></svg>` },
+  { char: "大", zhuyin: "ㄉㄚˋ", cue: "雙手張開、雙腳站寬寬", svg: `<svg viewBox="0 0 100 100"><circle cx="50" cy="22" r="10" fill="#64748B"/><path d="M16,42 L84,42 M50,32 L50,56 L26,84 M50,56 L74,84" stroke="#334155" stroke-width="7" stroke-linecap="round" fill="none"/><text x="50" y="78" font-size="74" font-family="BiauKai,serif" text-anchor="middle" fill="rgba(239,68,68,0.42)" class="mnem">大</text></svg>` },
+  { char: "中", zhuyin: "ㄓㄨㄥ", cue: "雙手叉腰、身體站中間", svg: `<svg viewBox="0 0 100 100"><circle cx="50" cy="18" r="9" fill="#64748B"/><rect x="30" y="34" width="40" height="26" rx="4" fill="none" stroke="#334155" stroke-width="6"/><line x1="50" y1="26" x2="50" y2="86" stroke="#334155" stroke-width="7" stroke-linecap="round"/><text x="50" y="78" font-size="74" font-family="BiauKai,serif" text-anchor="middle" fill="rgba(239,68,68,0.42)" class="mnem">中</text></svg>` },
+  { char: "小", zhuyin: "ㄒㄧㄠˇ", cue: "手貼大腿、雙腳併攏變小小", svg: `<svg viewBox="0 0 100 100"><circle cx="50" cy="22" r="9" fill="#64748B"/><line x1="50" y1="32" x2="50" y2="82" stroke="#334155" stroke-width="7" stroke-linecap="round"/><path d="M34,46 L24,66 M66,46 L76,66" stroke="#334155" stroke-width="6" stroke-linecap="round"/><text x="50" y="78" font-size="74" font-family="BiauKai,serif" text-anchor="middle" fill="rgba(239,68,68,0.42)" class="mnem">小</text></svg>` },
+  { char: "上", zhuyin: "ㄕㄤˋ", cue: "站在地板上，手指指上面", svg: `<svg viewBox="0 0 100 100"><line x1="16" y1="78" x2="84" y2="78" stroke="#334155" stroke-width="7" stroke-linecap="round"/><line x1="50" y1="24" x2="50" y2="78" stroke="#334155" stroke-width="7" stroke-linecap="round"/><line x1="50" y1="48" x2="76" y2="48" stroke="#334155" stroke-width="7" stroke-linecap="round"/><circle cx="68" cy="28" r="8" fill="#EF4444"/><text x="50" y="78" font-size="74" font-family="BiauKai,serif" text-anchor="middle" fill="rgba(239,68,68,0.38)" class="mnem">上</text></svg>` },
+  { char: "下", zhuyin: "ㄒㄧㄚˋ", cue: "橫線在上面，手指指下面", svg: `<svg viewBox="0 0 100 100"><line x1="16" y1="24" x2="84" y2="24" stroke="#334155" stroke-width="7" stroke-linecap="round"/><line x1="50" y1="24" x2="50" y2="78" stroke="#334155" stroke-width="7" stroke-linecap="round"/><line x1="50" y1="46" x2="74" y2="56" stroke="#334155" stroke-width="7" stroke-linecap="round"/><circle cx="68" cy="72" r="8" fill="#EF4444"/><text x="50" y="80" font-size="74" font-family="BiauKai,serif" text-anchor="middle" fill="rgba(239,68,68,0.38)" class="mnem">下</text></svg>` }
 ];
 
 // ==================== 狀態管理 ====================
@@ -501,12 +537,11 @@ tabRecog.onclick = () => {
   tabZhuyin.classList.remove("active");
   viewRecog.classList.remove("hidden");
   viewZhuyin.classList.add("hidden");
-  if (!document.getElementById("sub-hunt").classList.contains("hidden")) {
-    loadHuntRound();
-  }
+  if (!document.getElementById("sub-match").classList.contains("hidden")) redrawLines();
+  if (!document.getElementById("sub-hunt").classList.contains("hidden")) loadHuntRound();
 };
 
-// ==================== 左邊：注音拼讀逻辑 ====================
+// ==================== 左邊：注音拼讀邏輯 ====================
 function nextZhuyinItem(stage) {
   if (queues[stage].length === 0) {
     const src = stage === "z2" ? DB_Z2 : (stage === "z34" ? DB_Z34 : DB_Z5);
@@ -582,30 +617,45 @@ function setZStage(st) {
   loadZhuyinCard();
 }
 
-// ==================== 右邊：第一版九字認字互動 ====================
+// ==================== 右邊：第一版九字認字互動（連連看 + 題庫 + 尋寶） ====================
 const btnSubMatch = document.getElementById("btn-sub-match");
+const btnSubBank = document.getElementById("btn-sub-bank");
 const btnSubHunt = document.getElementById("btn-sub-hunt");
 const subMatch = document.getElementById("sub-match");
+const subBank = document.getElementById("sub-bank");
 const subHunt = document.getElementById("sub-hunt");
 const optsMatch = document.getElementById("opts-match");
+const optsBank = document.getElementById("opts-bank");
 const optsHunt = document.getElementById("opts-hunt");
 
-btnSubMatch.onclick = () => {
-  btnSubMatch.classList.add("active"); btnSubHunt.classList.remove("active");
-  subMatch.classList.remove("hidden"); subHunt.classList.add("hidden");
-  optsMatch.classList.remove("hidden"); optsHunt.classList.add("hidden");
-};
-btnSubHunt.onclick = () => {
-  btnSubHunt.classList.add("active"); btnSubMatch.classList.remove("active");
-  subHunt.classList.remove("hidden"); subMatch.classList.add("hidden");
-  optsHunt.classList.remove("hidden"); optsMatch.classList.add("hidden");
-  loadHuntRound();
-};
+function switchRecogSub(tab) {
+  [btnSubMatch, btnSubBank, btnSubHunt].forEach(b => b.classList.remove("active"));
+  [subMatch, subBank, subHunt].forEach(s => s.classList.add("hidden"));
+  [optsMatch, optsBank, optsHunt].forEach(o => o.classList.add("hidden"));
 
-// 2A 圖字配對樂
-let selLeft = null, selRight = null, matchedCount = 0;
+  if (tab === "match") {
+    btnSubMatch.classList.add("active"); subMatch.classList.remove("hidden"); optsMatch.classList.remove("hidden");
+    setTimeout(redrawLines, 30);
+  } else if (tab === "bank") {
+    btnSubBank.classList.add("active"); subBank.classList.remove("hidden"); optsBank.classList.remove("hidden");
+    renderBankCards();
+  } else {
+    btnSubHunt.classList.add("active"); subHunt.classList.remove("hidden"); optsHunt.classList.remove("hidden");
+    loadHuntRound();
+  }
+}
+
+btnSubMatch.onclick = () => switchRecogSub("match");
+btnSubBank.onclick = () => switchRecogSub("bank");
+btnSubHunt.onclick = () => switchRecogSub("hunt");
+
+// ---------- 2A 圖字連連看（含動態 SVG 畫線） ----------
+let selLeft = null, selRight = null, matchedPairs = [];
+
 function loadMatchRound() {
-  selLeft = null; selRight = null; matchedCount = 0;
+  selLeft = null; selRight = null; matchedPairs = [];
+  document.getElementById("match-lines-svg").innerHTML = "";
+
   const pool = [...NINE_CHARS].sort(() => Math.random() - 0.5).slice(0, 4);
   const leftList = [...pool].sort(() => Math.random() - 0.5);
   const rightList = [...pool].sort(() => Math.random() - 0.5);
@@ -638,6 +688,34 @@ function loadMatchRound() {
   });
 }
 
+function drawConnectionLine(leftEl, rightEl) {
+  const stage = document.getElementById("match-stage").getBoundingClientRect();
+  const r1 = leftEl.getBoundingClientRect();
+  const r2 = rightEl.getBoundingClientRect();
+
+  const x1 = r1.right - stage.left;
+  const y1 = r1.top + r1.height / 2 - stage.top;
+  const x2 = r2.left - stage.left;
+  const y2 = r2.top + r2.height / 2 - stage.top;
+
+  const svg = document.getElementById("match-lines-svg");
+  const line = document.createElementNS("http://www.w3.org/2000/svg", "line");
+  line.setAttribute("x1", x1);
+  line.setAttribute("y1", y1);
+  line.setAttribute("x2", x2);
+  line.setAttribute("y2", y2);
+  line.setAttribute("stroke", "#16A34A");
+  line.setAttribute("stroke-width", "5");
+  line.setAttribute("stroke-linecap", "round");
+  svg.appendChild(line);
+}
+
+function redrawLines() {
+  const svg = document.getElementById("match-lines-svg");
+  svg.innerHTML = "";
+  matchedPairs.forEach(pair => drawConnectionLine(pair.left, pair.right));
+}
+
 function handleMatchClick(side, el) {
   if (el.classList.contains("matched")) return;
   if (side === "left") {
@@ -652,9 +730,12 @@ function handleMatchClick(side, el) {
       soundSuccess();
       selLeft.classList.remove("selected"); selRight.classList.remove("selected");
       selLeft.classList.add("matched"); selRight.classList.add("matched");
+      matchedPairs.push({ left: selLeft, right: selRight });
+      drawConnectionLine(selLeft, selRight);
       selLeft = null; selRight = null;
-      matchedCount++;
-      if (matchedCount === 4) setTimeout(loadMatchRound, 650);
+      if (matchedPairs.length === 4) {
+        setTimeout(loadMatchRound, 900);
+      }
     } else {
       soundGentle();
       const l = selLeft, r = selRight;
@@ -668,8 +749,36 @@ function handleMatchClick(side, el) {
 document.getElementById("chk-mnemonic").onchange = loadMatchRound;
 document.getElementById("chk-match-zhuyin").onchange = loadMatchRound;
 document.getElementById("btn-new-match").onclick = loadMatchRound;
+window.addEventListener("resize", () => {
+  if (!subMatch.classList.contains("hidden")) redrawLines();
+});
 
-// 2B 網頁版國字大尋寶（含下方九字即時數量計數）
+// ---------- 2B 九字圖字題庫卡 ----------
+function renderBankCards() {
+  const container = document.getElementById("sub-bank");
+  container.innerHTML = "";
+  const showZ = document.getElementById("chk-bank-zhuyin").checked;
+  const showC = document.getElementById("chk-bank-cue").checked;
+
+  NINE_CHARS.forEach(item => {
+    const card = document.createElement("div");
+    card.className = "bank-card";
+    card.innerHTML = `
+      <div class="bank-top">
+        ${item.svg}
+        <span class="bank-char">${item.char}</span>
+        ${showZ ? `<span class="bank-zhuyin">${item.zhuyin}</span>` : ""}
+      </div>
+      ${showC ? `<div class="bank-cue">${item.cue}</div>` : ""}
+    `;
+    card.onclick = () => soundSuccess();
+    container.appendChild(card);
+  });
+}
+document.getElementById("chk-bank-zhuyin").onchange = renderBankCards;
+document.getElementById("chk-bank-cue").onchange = renderBankCards;
+
+// ---------- 2C 網頁版國字大尋寶 ----------
 let huntCounts = {};
 let huntFound = {};
 let huntTarget = "水";
@@ -683,7 +792,6 @@ function loadHuntRound() {
   huntCounts = {}; huntFound = {};
   chars.forEach(c => { huntCounts[c] = 0; huntFound[c] = 0; });
 
-  // 隨機產生各字 2~5 個不等（總共約 32 字）
   const items = [];
   chars.forEach(c => {
     const n = 2 + Math.floor(Math.random() * 4);
@@ -736,7 +844,6 @@ function loadHuntRound() {
         updateHuntCounters();
         if (curMode === "target" && huntFound[huntTarget] >= huntCounts[huntTarget]) {
           setTimeout(() => {
-            // 自動換下一個還沒找完的字
             const remainChars = chars.filter(chItem => huntFound[chItem] < huntCounts[chItem]);
             if (remainChars.length > 0) {
               huntTarget = remainChars[Math.floor(Math.random() * remainChars.length)];
